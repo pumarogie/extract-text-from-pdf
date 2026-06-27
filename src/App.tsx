@@ -1,8 +1,6 @@
 "use client";
-import { PDFExtractorMockup } from "./components/TextExtractor";
+import { PdfTextExtractor } from "./components/TextExtractor";
 
 export default function App() {
-  return (
-      <PDFExtractorMockup />
-  );
+  return <PdfTextExtractor />;
 }

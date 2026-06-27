@@ -1,53 +1,73 @@
 # Extract Text From PDF
 
-A simple React + TypeScript + Vite application demonstrating how to extract text from PDF files directly in the browser using pdfjs-dist.
-I just want to test the package "pdfjs-dist" in test production environment before using the package for real production code.
-
-### TL;DR
-Due to differences between Vite’s bundling mechanism and Next.js’s, this example does not fully address my production problems 😆 
-Still I manage to fix the next js pdfjs-dist problem. But yeah, you have a fully working text extraction in vite using pdfjs-dist. 
+A small React + TypeScript + Vite app that extracts text from PDF files entirely
+in the browser using [`pdfjs-dist`](https://github.com/mozilla/pdf.js). Nothing is
+uploaded to a server — the file is read locally and parsed client-side.
 
 ## Features
 
-- Upload a PDF file via a file input
-- Read the file as an ArrayBuffer
-- Extract text content from all pages using `pdfjs-dist`
-- Display extracted text in a scrollable area
+- Upload a PDF via the file picker **or** drag-and-drop (keyboard accessible)
+- Real, page-by-page progress driven by the actual extraction (not a fake timer)
+- Per-page text with line breaks preserved (`hasEOL`)
+- Clear error states for non-PDF, oversized (> 50 MB), corrupt, or
+  password-protected files
+- Copy the result to the clipboard
+- The pdfjs worker is **bundled** with the app — no runtime CDN dependency, and
+  its version can never drift from the installed `pdfjs-dist`
 
 ## Project Structure
 
-- `src/util/extract.ts` — Utility functions: `readFileAsArrayBuffer` and `extractTextFromPdf`
-- `src/App.tsx` — Main React component for file upload and text display
-- `public/` — Static assets
-- `vite.config.ts` — Vite configuration with React support
+- `src/util/file.ts` — extraction core: `extractTextFromPdf` (with progress
+  callback), `readFileAsArrayBuffer`, `assertValidPdf`, and the pure
+  `pageItemsToText` helper. Sets up the bundled worker.
+- `src/util/file.test.ts` — unit tests for the text-joining logic.
+- `src/components/TextExtractor.tsx` — the UI (upload, progress, results, errors).
+- `src/components/ui/` — small shadcn-style primitives (`Button`, `Card`, `Progress`).
+- `src/styles.css` — Tailwind v4 + design tokens.
+- `vite.config.ts` — Vite config (React SWC + Tailwind plugins).
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js >= 14
-- pnpm or npm
+- Node.js >= 18 (required by Vite 6)
+- pnpm (or npm)
 
-## Installation
+### Install
 
 ```bash
-# Install dependencies
 pnpm install
-# or
-npm install
 ```
 
-## Development
+### Develop
 
 ```bash
 pnpm dev
 ```
 
-Visit `http://localhost:5173` in your browser.
+Visit `http://localhost:5173`.
 
-## Build for Production
+### Test
+
+```bash
+pnpm test
+```
+
+### Lint
+
+```bash
+pnpm lint
+```
+
+### Build & preview
 
 ```bash
 pnpm build
 pnpm preview
 ```
+
+## Notes
+
+- Scanned PDFs (images, no text layer) will extract no text — the UI says so
+  rather than showing an empty box. OCR is out of scope.
+- The 50 MB cap lives in `MAX_PDF_BYTES` in `src/util/file.ts`.
